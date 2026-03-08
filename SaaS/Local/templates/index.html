@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeployFast - Instant GitHub Deployment</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+            padding: 50px;
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #666; text-align: center; margin-bottom: 40px; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: 600; }
+        input[type="text"] {
+            width: 100%; padding: 18px; border: 2px solid #e0e0e0;
+            border-radius: 12px; font-size: 16px;
+        }
+        input[type="text"]:focus { outline: none; border-color: #667eea; }
+        .deploy-btn {
+            width: 100%; padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 12px; font-size: 18px;
+            font-weight: 600; cursor: pointer;
+        }
+        .deploy-btn:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4); }
+        .deploy-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        .example { font-size: 0.9em; color: #888; margin-top: 8px; }
+
+        .progress { margin-top: 30px; display: none; }
+        .progress-title { font-weight: 600; margin-bottom: 15px; }
+        .logs { background: #1a1a2e; border-radius: 12px; padding: 20px; max-height: 200px; overflow-y: auto; }
+        .log { font-family: monospace; font-size: 0.85em; color: #a0a0a0; padding: 5px 0; }
+        .log.success { color: #28a745; }
+        .log.error { color: #dc3545; }
+
+        .success-box {
+            display: none; margin-top: 30px; padding: 30px;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-radius: 16px; text-align: center;
+        }
+        .success-box h2 { color: #155724; margin-bottom: 15px; }
+        .success-box a { color: #667eea; font-size: 1.2em; font-weight: 600; }
+        .btn-group { margin-top: 20px; }
+        .btn { display: inline-block; padding: 12px 25px; border-radius: 8px; font-weight: 600; text-decoration: none; margin: 5px; cursor: pointer; border: none; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-primary { background: #667eea; color: white; }
+
+        .deployments { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; }
+        .deployments h3 { color: #333; margin-bottom: 15px; }
+        .deployment-item {
+            background: #f8f9fa; border-radius: 10px; padding: 15px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .deployment-item a { color: #667eea; font-weight: 600; text-decoration: none; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 DeployFast</h1>
+        <p class="subtitle">Deploy GitHub repos instantly - Each deployment gets its own server!</p>
+
+        <form id="deployForm">
+            <div class="form-group">
+                <label>GitHub Repository URL</label>
+                <input type="text" id="github_url" placeholder="https://github.com/username/repository" required>
+                <div class="example">Example: https://github.com/h5bp/html5-boilerplate</div>
+            </div>
+            <button type="submit" class="deploy-btn" id="deployBtn">🚀 Deploy Now</button>
+        </form>
+
+        <div class="progress" id="progress">
+            <div class="progress-title">📦 Deploying... <span id="timer">0:00</span></div>
+            <div class="logs" id="logs"></div>
+        </div>
+
+        <div class="success-box" id="successBox">
+            <h2>🎉 Deployment Successful!</h2>
+            <p>Your site is live at:</p>
+            <a href="#" id="siteUrl" target="_blank"></a>
+            <div class="btn-group">
+                <a href="#" id="visitBtn" class="btn btn-success" target="_blank">🌐 Visit Site</a>
+                <button class="btn btn-primary" onclick="reset()">🚀 Deploy Another</button>
+            </div>
+        </div>
+
+        <div class="deployments" id="deployments">
+            <h3>📋 Your Deployments</h3>
+            <div id="deploymentList"><p style="color:#888">No deployments yet</p></div>
+        </div>
+    </div>
+
+    <script>
+        let timer, startTime;
+
+        function log(msg, type='') {
+            const logs = document.getElementById('logs');
+            const div = document.createElement('div');
+            div.className = 'log ' + type;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            logs.appendChild(div);
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('timer').textContent = `${Math.floor(elapsed/60)}:${(elapsed%60).toString().padStart(2,'0')}`;
+        }
+
+        function reset() {
+            document.getElementById('progress').style.display = 'none';
+            document.getElementById('successBox').style.display = 'none';
+            document.getElementById('github_url').value = '';
+            document.getElementById('deployBtn').disabled = false;
+            document.getElementById('logs').innerHTML = '';
+            if (timer) clearInterval(timer);
+        }
+
+        async function loadDeployments() {
+            try {
+                const res = await fetch('/deployments');
+                const data = await res.json();
+                const list = document.getElementById('deploymentList');
+                if (data.deployments && data.deployments.length > 0) {
+                    list.innerHTML = data.deployments.map(d => `
+                        <div class="deployment-item">
+                            <div>
+                                <a href="http://${d.public_ip || d.ec2_public_ip}" target="_blank">${d.subdomain}</a>
+                                <br><small>Status: ${d.status} | IP: ${d.public_ip || d.ec2_public_ip || 'N/A'}</small>
+                            </div>
+                            <button class="delete-btn" onclick="deleteDeployment('${d.deployment_id}')">🗑️ Delete</button>
+                        </div>
+                    `).join('');
+                } else {
+                    list.innerHTML = '<p style="color:#888">No deployments yet</p>';
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function deleteDeployment(id) {
+            if (!confirm('Delete this deployment? EC2 will be terminated.')) return;
+            try {
+                const res = await fetch('/deployments/' + id, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) { alert('Deleted!'); loadDeployments(); }
+                else alert('Error: ' + data.error);
+            } catch (e) { alert('Error: ' + e.message); }
+        }
+
+        document.getElementById('deployForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('github_url').value.trim();
+            if (!url) return;
+
+            document.getElementById('progress').style.display = 'block';
+            document.getElementById('successBox').style.display = 'none';
+            document.getElementById('deployBtn').disabled = true;
+            document.getElementById('logs').innerHTML = '';
+            startTime = Date.now();
+            timer = setInterval(updateTimer, 1000);
+
+            log('Starting deployment...', 'info');
+
+            try {
+                const res = await fetch('/deploy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ github_url: url })
+                });
+                const data = await res.json();
+                clearInterval(timer);
+
+                if (data.success) {
+                    log('✅ Deployment successful!', 'success');
+                    document.getElementById('successBox').style.display = 'block';
+                    document.getElementById('siteUrl').href = data.url;
+                    document.getElementById('siteUrl').textContent = data.url;
+                    document.getElementById('visitBtn').href = data.url;
+                    loadDeployments();
+                } else {
+                    log('❌ ' + data.error, 'error');
+                    document.getElementById('deployBtn').disabled = false;
+                }
+            } catch (err) {
+                clearInterval(timer);
+                log('❌ Error: ' + err.message, 'error');
+                document.getElementById('deployBtn').disabled = false;
+            }
+        });
+
+        loadDeployments();
+    </script>
+</body>
+</html>

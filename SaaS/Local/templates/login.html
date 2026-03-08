@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - DeployFast</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: rgba(255,255,255,0.95); border-radius: 20px; padding: 50px; max-width: 450px; width: 100%; box-shadow: 0 25px 80px rgba(0,0,0,0.5); }
+        .logo { text-align: center; font-size: 2.5em; margin-bottom: 10px; }
+        h1 { text-align: center; color: #333; margin-bottom: 30px; font-size: 1.8em; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; color: #333; font-weight: 600; }
+        input { width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; transition: border-color 0.3s; }
+        input:focus { outline: none; border-color: #667eea; }
+        .btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px;font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4); }
+        .links { text-align: center; margin-top: 25px; color: #666; }
+        .links a { color: #667eea; text-decoration: none; font-weight: 600; }
+        .flash { padding: 15px; border-radius: 10px; margin-bottom: 25px; text-align: center; }
+        .flash.error { background: #fee; color: #c00; border: 1px solid #fcc; }
+        .flash.success { background: #efe; color: #060; border: 1px solid #cfc; }
+        .flash.info { background: #eef; color: #006; border: 1px solid #ccf; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🚀</div>
+        <h1>Welcome Back</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn">Login</button>
+        </form>
+
+        <p class="links">Don't have an account? <a href="/signup">Sign up for free</a></p>
+        <p class="links" style="margin-top:15px"><a href="/">← Back to Home</a></p>
+    </div>
+</body>
+</html>

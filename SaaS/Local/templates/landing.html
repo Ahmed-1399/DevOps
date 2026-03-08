@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeployFast - Deploy GitHub Repos Instantly</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 100vh; color: white; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; max-width: 1200px; margin: 0 auto; }
+        .logo { font-size: 1.8em; font-weight: 700; color: white; text-decoration: none; }
+        .nav-links a { color: rgba(255,255,255,0.8); text-decoration: none; margin-left: 30px; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: white; }
+        .nav-links .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 12px 28px; border-radius: 8px; color: white; }
+        .hero { text-align: center; padding: 100px 20px; max-width: 900px; margin: 0 auto; }
+        .hero h1 { font-size: 3.5em; margin-bottom: 20px; line-height: 1.2; }
+        .hero h1 span { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.3em; color: rgba(255,255,255,0.8); margin-bottom: 40px; line-height: 1.6; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 18px 45px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 1.1em; display: inline-block; transition: all 0.3s; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4); }
+        .features { padding: 80px 20px; max-width: 1200px; margin: 0 auto; }
+        .features h2 { text-align: center; font-size: 2.5em; margin-bottom: 60px; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .feature-card { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 35px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; }
+        .feature-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.08); border-color: rgba(102, 126, 234, 0.5); }
+        .feature-icon { font-size: 2.5em; margin-bottom: 20px; }
+        .feature-card h3 { font-size: 1.4em; margin-bottom: 15px; }
+        .feature-card p { color: rgba(255,255,255,0.7); line-height: 1.6; }
+        .pricing { padding: 80px 20px; max-width: 1200px; margin: 0 auto; }
+        .pricing h2 { text-align: center; font-size: 2.5em; margin-bottom: 60px; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .pricing-card { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 40px 30px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        .pricing-card.popular { border-color: #667eea; transform: scale(1.05); }
+        .pricing-card h3 { font-size: 1.5em; margin-bottom: 10px; }
+        .pricing-card .price { font-size: 3em; font-weight: 700; margin: 20px 0; }
+        .pricing-card .price span { font-size: 0.4em; color: rgba(255,255,255,0.6); }
+        .pricing-card ul { list-style: none; margin: 30px 0; text-align: left; }
+        .pricing-card li { padding: 10px 0; color: rgba(255,255,255,0.8); }
+        .pricing-card li:before { content: "✓"; color: #667eea; margin-right: 10px; }
+        footer { text-align: center; padding: 40px 20px; border-top: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+        footer a { color: #667eea; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo">🚀 DeployFast</a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="/login">Login</a>
+            <a href="/signup" class="btn">Sign Up Free</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Deploy GitHub Repos <span>in Seconds</span></h1>
+        <p>One-click deployment for your web projects. Each deployment gets its own dedicated server. No configuration needed. Just paste your GitHub URL and go!</p>
+        <a href="/signup" class="btn-primary">🚀 Start Deploying Free</a>
+    </section>
+
+    <section class="features" id="features">
+        <h2>Why DeployFast?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>One-Click Deploy</h3>
+                <p>Just paste your GitHub URL and click deploy. We handle servers, configuration, and everything else automatically.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🖥️</div>
+                <h3>Dedicated Servers</h3>
+                <p>Each deployment gets its own isolated EC2 instance. No shared resources, no noisy neighbors.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure & Isolated</h3>
+                <p>Your deployments are completely isolated. Only you can see and manage your projects.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Simple Dashboard</h3>
+                <p>Manage all your deployments from one place. Start, stop, and monitor with ease.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>Global CDN Ready</h3>
+                <p>Your sites are deployed on AWS infrastructure, ready to scale globally.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Pay As You Go</h3>
+                <p>Only pay for what you use. No hidden fees, no surprise bills.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing" id="pricing">
+        <h2>Simple Pricing</h2>
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <h3>Free</h3>
+                <div class="price">$0<span>/month</span></div>
+                <ul>
+                    <li>2 deployments</li>
+                    <li>Shared resources</li>
+                    <li>Community support</li>
+                    <li>Basic analytics</li>
+                </ul>
+                <a href="/signup" class="btn-primary" style="width:100%;display:block;text-align:center;">Get Started</a>
+            </div>
+            <div class="pricing-card popular">
+                <h3>Pro</h3>
+                <div class="price">$19<span>/month</span></div>
+                <ul>
+                    <li>10 deployments</li>
+                    <li>Dedicated resources</li>
+                    <li>Priority support</li>
+                    <li>Advanced analytics</li>
+                    <li>Custom domains</li>
+                </ul>
+                <a href="/signup" class="btn-primary" style="width:100%;display:block;text-align:center;">Start Pro Trial</a>
+            </div>
+            <div class="pricing-card">
+                <h3>Business</h3>
+                <div class="price">$49<span>/month</span></div>
+                <ul>
+                    <li>100 deployments</li>
+                    <li>Premium resources</li>
+                    <li>24/7 support</li>
+                    <li>Full analytics</li>
+                    <li>SSO & Teams</li>
+                </ul>
+                <a href="/signup" class="btn-primary" style="width:100%;display:block;text-align:center;">Contact Sales</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 DeployFast. All rights reserved. | <a href="/terms">Terms</a> | <a href="/privacy">Privacy</a></p>
+    </footer>
+</body>
+</html>
